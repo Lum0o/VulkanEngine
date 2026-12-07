@@ -160,6 +160,7 @@
   <ItemGroup>
     <ClCompile Include="Application.cpp" />
     <ClCompile Include="SDLWindow.cpp" />
+    <ClCompile Include="VRender.cpp" />
     <ClCompile Include="VulkanEngine.cpp">
       <AdditionalUsingDirectories Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)include;$(VULKAN_SDK)\Include</AdditionalUsingDirectories>
     </ClCompile>
@@ -253,6 +254,7 @@
     <ClInclude Include="include\SDL3\SDL_video.h" />
     <ClInclude Include="include\SDL3\SDL_vulkan.h" />
     <ClInclude Include="SDLWindow.h" />
+    <ClInclude Include="VRender.h" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="lib\arm64\SDL3.dll" />

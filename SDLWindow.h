@@ -8,6 +8,7 @@ struct WindowInstance
 	SDL_Window* Window;
 
 	void KillWindow() {
+		if (Window == nullptr) return;
 		SDL_DestroyWindow(Window);
 		Window = nullptr;
 	}

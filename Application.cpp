@@ -5,6 +5,9 @@ void Application::Init()
 	_SDL = SDLWindow();
 	_SDL.InitSDL();
 
+	_vulkanRenderer = VRender();
+	_vulkanRenderer.Init();
+
 	_window = _SDL.CreateInstance(800, 600, "Vulkan");
 }
 
@@ -22,7 +25,9 @@ void Application::Run()
 
 void Application::Terminate()
 {
+	_window.KillWindow();
 	_SDL.Terminate();
+	_vulkanRenderer.Terminate();
 }
 
 void Application::HandleInput(Uint32 input)

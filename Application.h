@@ -1,13 +1,14 @@
 ﻿#pragma once
 #include "SDLWindow.h"
-
-class SDLWindow;
+#include "VRender.h"
 
 class Application
 {
 private:
     SDLWindow _SDL;
     WindowInstance _window;
+
+    VRender _vulkanRenderer;
 
 public:
     void Init();

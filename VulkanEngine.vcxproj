@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>15.0</VCProjectVersion>
+    <ProjectGuid>{5E77A493-A78E-4C46-B1EB-303C2001F7C3}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>VulkanEngine</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0.26100.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup>
+    <PreferredToolArchitecture>x64</PreferredToolArchitecture>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalUsingDirectories>$(ProjectDir)include;$(VULKAN_SDK)\Include</AdditionalUsingDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)include;$(VULKAN_SDK)\Include</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(ProjectDir)lib;$(VULKAN_SDK)\Lib</AdditionalLibraryDirectories>
+      <AdditionalDependencies>SDL3.lib;vulkan-1.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="Application.cpp" />
+    <ClCompile Include="SDLWindow.cpp" />
+    <ClCompile Include="VulkanEngine.cpp">
+      <AdditionalUsingDirectories Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)include;$(VULKAN_SDK)\Include</AdditionalUsingDirectories>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Application.h" />
+    <ClInclude Include="include\SDL3\SDL.h" />
+    <ClInclude Include="include\SDL3\SDL_assert.h" />
+    <ClInclude Include="include\SDL3\SDL_asyncio.h" />
+    <ClInclude Include="include\SDL3\SDL_atomic.h" />
+    <ClInclude Include="include\SDL3\SDL_audio.h" />
+    <ClInclude Include="include\SDL3\SDL_begin_code.h" />
+    <ClInclude Include="include\SDL3\SDL_bits.h" />
+    <ClInclude Include="include\SDL3\SDL_blendmode.h" />
+    <ClInclude Include="include\SDL3\SDL_camera.h" />
+    <ClInclude Include="include\SDL3\SDL_clipboard.h" />
+    <ClInclude Include="include\SDL3\SDL_close_code.h" />
+    <ClInclude Include="include\SDL3\SDL_copying.h" />
+    <ClInclude Include="include\SDL3\SDL_cpuinfo.h" />
+    <ClInclude Include="include\SDL3\SDL_dialog.h" />
+    <ClInclude Include="include\SDL3\SDL_dlopennote.h" />
+    <ClInclude Include="include\SDL3\SDL_egl.h" />
+    <ClInclude Include="include\SDL3\SDL_endian.h" />
+    <ClInclude Include="include\SDL3\SDL_error.h" />
+    <ClInclude Include="include\SDL3\SDL_events.h" />
+    <ClInclude Include="include\SDL3\SDL_filesystem.h" />
+    <ClInclude Include="include\SDL3\SDL_gamepad.h" />
+    <ClInclude Include="include\SDL3\SDL_gpu.h" />
+    <ClInclude Include="include\SDL3\SDL_guid.h" />
+    <ClInclude Include="include\SDL3\SDL_haptic.h" />
+    <ClInclude Include="include\SDL3\SDL_hidapi.h" />
+    <ClInclude Include="include\SDL3\SDL_hints.h" />
+    <ClInclude Include="include\SDL3\SDL_init.h" />
+    <ClInclude Include="include\SDL3\SDL_intrin.h" />
+    <ClInclude Include="include\SDL3\SDL_iostream.h" />
+    <ClInclude Include="include\SDL3\SDL_joystick.h" />
+    <ClInclude Include="include\SDL3\SDL_keyboard.h" />
+    <ClInclude Include="include\SDL3\SDL_keycode.h" />
+    <ClInclude Include="include\SDL3\SDL_loadso.h" />
+    <ClInclude Include="include\SDL3\SDL_locale.h" />
+    <ClInclude Include="include\SDL3\SDL_log.h" />
+    <ClInclude Include="include\SDL3\SDL_main.h" />
+    <ClInclude Include="include\SDL3\SDL_main_impl.h" />
+    <ClInclude Include="include\SDL3\SDL_messagebox.h" />
+    <ClInclude Include="include\SDL3\SDL_metal.h" />
+    <ClInclude Include="include\SDL3\SDL_misc.h" />
+    <ClInclude Include="include\SDL3\SDL_mouse.h" />
+    <ClInclude Include="include\SDL3\SDL_mutex.h" />
+    <ClInclude Include="include\SDL3\SDL_oldnames.h" />
+    <ClInclude Include="include\SDL3\SDL_opengl.h" />
+    <ClInclude Include="include\SDL3\SDL_opengles.h" />
+    <ClInclude Include="include\SDL3\SDL_opengles2.h" />
+    <ClInclude Include="include\SDL3\SDL_opengles2_gl2.h" />
+    <ClInclude Include="include\SDL3\SDL_opengles2_gl2ext.h" />
+    <ClInclude Include="include\SDL3\SDL_opengles2_gl2platform.h" />
+    <ClInclude Include="include\SDL3\SDL_opengles2_khrplatform.h" />
+    <ClInclude Include="include\SDL3\SDL_opengl_glext.h" />
+    <ClInclude Include="include\SDL3\SDL_pen.h" />
+    <ClInclude Include="include\SDL3\SDL_pixels.h" />
+    <ClInclude Include="include\SDL3\SDL_platform.h" />
+    <ClInclude Include="include\SDL3\SDL_platform_defines.h" />
+    <ClInclude Include="include\SDL3\SDL_power.h" />
+    <ClInclude Include="include\SDL3\SDL_process.h" />
+    <ClInclude Include="include\SDL3\SDL_properties.h" />
+    <ClInclude Include="include\SDL3\SDL_rect.h" />
+    <ClInclude Include="include\SDL3\SDL_render.h" />
+    <ClInclude Include="include\SDL3\SDL_revision.h" />
+    <ClInclude Include="include\SDL3\SDL_scancode.h" />
+    <ClInclude Include="include\SDL3\SDL_sensor.h" />
+    <ClInclude Include="include\SDL3\SDL_stdinc.h" />
+    <ClInclude Include="include\SDL3\SDL_storage.h" />
+    <ClInclude Include="include\SDL3\SDL_surface.h" />
+    <ClInclude Include="include\SDL3\SDL_system.h" />
+    <ClInclude Include="include\SDL3\SDL_test.h" />
+    <ClInclude Include="include\SDL3\SDL_test_assert.h" />
+    <ClInclude Include="include\SDL3\SDL_test_common.h" />
+    <ClInclude Include="include\SDL3\SDL_test_compare.h" />
+    <ClInclude Include="include\SDL3\SDL_test_crc32.h" />
+    <ClInclude Include="include\SDL3\SDL_test_font.h" />
+    <ClInclude Include="include\SDL3\SDL_test_fuzzer.h" />
+    <ClInclude Include="include\SDL3\SDL_test_harness.h" />
+    <ClInclude Include="include\SDL3\SDL_test_log.h" />
+    <ClInclude Include="include\SDL3\SDL_test_md5.h" />
+    <ClInclude Include="include\SDL3\SDL_test_memory.h" />
+    <ClInclude Include="include\SDL3\SDL_thread.h" />
+    <ClInclude Include="include\SDL3\SDL_time.h" />
+    <ClInclude Include="include\SDL3\SDL_timer.h" />
+    <ClInclude Include="include\SDL3\SDL_touch.h" />
+    <ClInclude Include="include\SDL3\SDL_tray.h" />
+    <ClInclude Include="include\SDL3\SDL_version.h" />
+    <ClInclude Include="include\SDL3\SDL_video.h" />
+    <ClInclude Include="include\SDL3\SDL_vulkan.h" />
+    <ClInclude Include="SDLWindow.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="lib\arm64\SDL3.dll" />
+    <Content Include="lib\arm64\SDL3.lib" />
+    <Content Include="lib\arm64\SDL3.pdb" />
+    <Content Include="lib\arm64\SDL3_test.lib" />
+    <Content Include="lib\x64\SDL3.dll" />
+    <Content Include="lib\x64\SDL3.lib" />
+    <Content Include="lib\x64\SDL3.pdb" />
+    <Content Include="lib\x64\SDL3_test.lib" />
+    <Content Include="lib\x86\SDL3.dll" />
+    <Content Include="lib\x86\SDL3.lib" />
+    <Content Include="lib\x86\SDL3.pdb" />
+    <Content Include="lib\x86\SDL3_test.lib" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

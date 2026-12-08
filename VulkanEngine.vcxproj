@@ -111,11 +111,12 @@
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <AdditionalUsingDirectories>$(ProjectDir)include;$(VULKAN_SDK)\Include</AdditionalUsingDirectories>
       <AdditionalIncludeDirectories>$(ProjectDir)include;$(ProjectDir)include;$(VULKAN_SDK)\Include</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp23</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(ProjectDir)lib;$(VULKAN_SDK)\Lib</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(ProjectDir)lib\x64;$(VULKAN_SDK)\Lib</AdditionalLibraryDirectories>
       <AdditionalDependencies>SDL3.lib;vulkan-1.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -159,8 +160,9 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Application.cpp" />
+    <ClCompile Include="include\Volk\volk.c" />
     <ClCompile Include="SDLWindow.cpp" />
-    <ClCompile Include="VRender.cpp" />
+    <ClCompile Include="VKRender.cpp" />
     <ClCompile Include="VulkanEngine.cpp">
       <AdditionalUsingDirectories Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectDir)include;$(VULKAN_SDK)\Include</AdditionalUsingDirectories>
     </ClCompile>
@@ -253,8 +255,11 @@
     <ClInclude Include="include\SDL3\SDL_version.h" />
     <ClInclude Include="include\SDL3\SDL_video.h" />
     <ClInclude Include="include\SDL3\SDL_vulkan.h" />
+    <ClInclude Include="include\VMA\vk_mem_alloc.h" />
+    <ClInclude Include="include\Volk\volk.h" />
     <ClInclude Include="SDLWindow.h" />
-    <ClInclude Include="VRender.h" />
+    <ClInclude Include="utils\debug.h" />
+    <ClInclude Include="VKRender.h" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="lib\arm64\SDL3.dll" />

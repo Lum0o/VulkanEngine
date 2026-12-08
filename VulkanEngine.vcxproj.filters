@@ -24,7 +24,10 @@
     <ClCompile Include="SDLWindow.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="VRender.cpp">
+    <ClCompile Include="VKRender.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="include\Volk\volk.c">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -293,7 +296,13 @@
     <ClInclude Include="SDLWindow.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="VRender.h">
+    <ClInclude Include="VKRender.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Volk\volk.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\debug.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

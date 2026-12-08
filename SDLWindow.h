@@ -6,6 +6,8 @@
 struct WindowInstance
 {
 	SDL_Window* Window;
+	uint32_t width;
+	uint32_t height;
 
 	void KillWindow() {
 		if (Window == nullptr) return;
@@ -36,7 +38,7 @@ public:
 
 	void InitSDL();
 	void Terminate();
-	WindowInstance CreateInstance(int width, int height, const char* name);
+	WindowInstance CreateInstance(uint32_t width, uint32_t height, const char* name);
 
 private:
 

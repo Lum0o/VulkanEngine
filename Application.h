@@ -1,6 +1,6 @@
 ﻿#pragma once
 #include "SDLWindow.h"
-#include "VRender.h"
+#include "VKRender.h"
 
 class Application
 {
@@ -8,10 +8,10 @@ private:
     SDLWindow _SDL;
     WindowInstance _window;
 
-    VRender _vulkanRenderer;
+    VKRender _vulkanRenderer;
 
 public:
-    void Init();
+    bool Init();
     void Run();
     void Terminate();
 

@@ -13,11 +13,15 @@ void SDLWindow::Terminate() {
     SDL_Quit();
 }
 
-WindowInstance SDLWindow::CreateInstance(int width, int height, const char* name)
+WindowInstance SDLWindow::CreateInstance(uint32_t width, uint32_t height, const char* name)
 {
-    WindowInstance windowInstance;
+    WindowInstance windowInstance 
+    {
+        .width = width,
+        .height = height,
+    };
 
-    windowInstance.Window = SDL_CreateWindow(name, width, height, SDL_WINDOW_VULKAN);
+    windowInstance.Window = SDL_CreateWindow(name, width, height, SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE);
     return windowInstance;
     
 }

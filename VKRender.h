@@ -1,0 +1,71 @@
+#pragma once
+
+#define VULKAN_HPP_NO_STRUCT_CONSTRUCTORS 
+
+#include <Volk/volk.h>
+#include <SDL3/SDL_vulkan.h>
+#include <vulkan/vulkan.hpp>
+#include <VMA/vk_mem_alloc.h>
+
+struct WindowInstance;
+
+class VKRender
+{
+	constexpr static uint32_t VulkanVersion{ VK_API_VERSION_1_4 };
+	constexpr static uint32_t SwapChainImageCount { 2 };
+	constexpr static vk::Format SwapchainFormat{ vk::Format::eB8G8R8A8Srgb };
+	constexpr static vk::Format depthFormat{ vk::Format::eD32Sfloat };
+	
+	static VKAPI_ATTR vk::Bool32 VKAPI_CALL debugCallback(
+		vk::DebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
+		vk::DebugUtilsMessageTypeFlagsEXT messageType, 
+		const vk::DebugUtilsMessengerCallbackDataEXT* pCallbackData,
+		void* pUserDat);
+public:
+
+private:
+	
+	//Window
+	WindowInstance* _windowInst = nullptr;
+	
+	//Vulkan Core
+	vk::Instance vulkanInstance = nullptr;
+	vk::PhysicalDevice physicalDevice = nullptr;
+	vk::Device device = nullptr;
+	vk::SurfaceKHR surface = nullptr;
+	VmaAllocator allocator = nullptr;
+	
+	//Queue related
+	uint32_t gfxQueueFamilyIdx = UINT32_MAX;
+	vk::Queue gfxQueue = nullptr;
+	
+	//Swapchain related
+	uint32_t swapchainWidth = 0;
+	uint32_t swapchainHeight = 0;
+	vk::SwapchainKHR swapchain = nullptr;
+	std::vector<vk::Image> swapchainImages;
+	std::vector<vk::ImageView> swapchainImageViews;
+	std::vector<vk::Semaphore> swapchainSemaphores;
+	
+	vk::Image depthImage = nullptr;
+	vk::ImageView depthImageView = nullptr;
+	VmaAllocation depthImageAllocation = nullptr;
+
+public:
+	bool InitializeVulkan(WindowInstance* windowInstance);
+	void Run();
+	void Terminate();
+private:
+	bool CreateVulkanInstance();
+	bool CreateSurface();
+	bool FindGraphicsQueue();
+	bool CreateDevice();
+	bool InitializeVMA();
+	bool CreateSwapchain();
+	
+	
+	vk::PhysicalDevice FindPhysicalDevice() const;
+	bool CheckSwapchainFormat() const;
+
+};
+

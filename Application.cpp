@@ -1,14 +1,29 @@
 ﻿#include "Application.h"
 
-void Application::Init()
+#include "utils/debug.h"
+
+bool Application::Init()
 {
 	_SDL = SDLWindow();
 	_SDL.InitSDL();
-
-	_vulkanRenderer = VRender();
-	_vulkanRenderer.Init();
-
-	_window = _SDL.CreateInstance(800, 600, "Vulkan");
+	
+	_window = _SDL.CreateInstance(800u, 600u, "Vulkan");
+	
+	if (!_window.Window)
+	{
+		ShowError("Couldn't Initialize Window");
+		return false;
+	}
+	
+	_vulkanRenderer = VKRender();
+	if (!_vulkanRenderer.InitializeVulkan(&_window))
+	{
+		ShowError("Couldn't Initialize Vulkan");
+		return false;
+	}
+	
+	ShowError("Initialize completed");
+	return true;
 }
 
 void Application::Run()
@@ -29,6 +44,7 @@ void Application::Terminate()
 	_SDL.Terminate();
 	_vulkanRenderer.Terminate();
 }
+
 
 void Application::HandleInput(Uint32 input)
 {

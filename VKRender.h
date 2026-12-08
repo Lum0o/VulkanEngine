@@ -61,7 +61,10 @@ private:
 	bool FindGraphicsQueue();
 	bool CreateDevice();
 	bool InitializeVMA();
+	
+	//swapchain related
 	bool CreateSwapchain();
+	void DestroySwapchain();
 	
 	
 	vk::PhysicalDevice FindPhysicalDevice() const;

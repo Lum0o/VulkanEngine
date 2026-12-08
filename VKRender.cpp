@@ -69,6 +69,9 @@ void VKRender::Run()
 
 void VKRender::Terminate()
 {
+    //Cleanup Swapchain
+    DestroySwapchain();
+    
     //VMA
     if (allocator)
     {
@@ -164,10 +167,13 @@ bool VKRender::CreateVulkanInstance()
 
 bool VKRender::CreateSurface()
 {
-    if (!SDL_Vulkan_CreateSurface(_windowInst->Window, vulkanInstance, nullptr, reinterpret_cast<VkSurfaceKHR*>(&surface)))
+    VkSurfaceKHR newSurface;
+    if (!SDL_Vulkan_CreateSurface(_windowInst->Window, vulkanInstance, nullptr, &newSurface))
     {
         return false;
     }
+    
+    surface = static_cast<vk::SurfaceKHR>(newSurface);
     return true;
 }
 
@@ -283,8 +289,6 @@ bool VKRender::InitializeVMA()
 
 bool VKRender::CreateSwapchain()
 {
-    if (!CheckSwapchainFormat()) return false;
-    
     swapchainWidth = _windowInst->width;
     swapchainHeight = _windowInst->height;
     
@@ -300,6 +304,8 @@ bool VKRender::CreateSwapchain()
     {
         requestedImageCount = std::min(requestedImageCount, surfaceCap.maxImageCount);
     }
+    
+    if (!CheckSwapchainFormat()) return false;
     
     vk::SwapchainCreateInfoKHR swapchainInfos
     {
@@ -373,7 +379,7 @@ bool VKRender::CreateSwapchain()
     vk::ImageCreateInfo depthImageInfos{
         .imageType = vk::ImageType::e2D,
         .format = depthFormat,
-        .extent = {.width = swapchainWidth, .height = swapchainHeight},
+        .extent = {.width = swapchainWidth, .height = swapchainHeight, .depth = 1},
         .mipLevels = 1,
         .arrayLayers = 1,
         .samples = vk::SampleCountFlagBits::e1,
@@ -388,12 +394,62 @@ bool VKRender::CreateSwapchain()
         .usage = VMA_MEMORY_USAGE_AUTO
     };
     
-    if (vmaCreateImage(allocator, reinterpret_cast<VkImageCreateInfo*>(&depthImageInfos), &allocInfos, reinterpret_cast<VkImage*>(&depthImage), &depthImageAllocation, nullptr) != VK_SUCCESS)
+    //due to VMA limitation, I shall do multiple cast to get back c structure and classes
+    VkImageCreateInfo rawInfos = static_cast<VkImageCreateInfo>(depthImageInfos);
+    VkImage newDepthImage = VK_NULL_HANDLE;
+    if (!vmaCreateImage(allocator, &rawInfos, &allocInfos, &newDepthImage, &depthImageAllocation, nullptr))
     {
-        ShowError("Error allocating depth image");
+        ShowError(("Error allocating depth image"));
+        return false;
+    }
+    depthImage = vk::Image(newDepthImage);
+    
+    vk::ImageViewCreateInfo depthImageViewInfos{
+        .image = depthImage,
+        .viewType = vk::ImageViewType::e2D,
+        .format = depthFormat,
+        .subresourceRange = { .aspectMask = vk::ImageAspectFlagBits::eDepth,.levelCount = 1,.layerCount = 1 }
+    };
+    
+    depthImageView = device.createImageView(depthImageViewInfos);
+    if (!depthImageView)
+    {
+        ShowError("Couldn't create depth image view");
         return false;
     }
     
+    return true;
+}
+
+void VKRender::DestroySwapchain()
+{
+    //clear swapchain image views
+    for (auto swapchainImageView : swapchainImageViews)
+    {
+        device.destroyImageView(swapchainImageView);
+    }
+    swapchainImageViews.clear();
+    
+    //destroy swapchain linked semaphores
+    for (auto swapchainSemaphore : swapchainSemaphores)
+    {
+        device.destroySemaphore(swapchainSemaphore);
+    }
+    swapchainSemaphores.clear();
+    
+    if (swapchain)
+    {
+        device.destroySwapchainKHR(swapchain);
+        swapchain = nullptr;
+    }
+    
+    //destroy depth buffer along with the swapchain
+    if (depthImageView)
+    {
+        device.destroyImageView(depthImageView);
+        vmaDestroyImage(allocator, depthImage, depthImageAllocation);
+        depthImageView = nullptr;
+    }
 }
 
 vk::PhysicalDevice VKRender::FindPhysicalDevice() const
@@ -424,7 +480,7 @@ vk::PhysicalDevice VKRender::FindPhysicalDevice() const
 bool VKRender::CheckSwapchainFormat() const
 {
     //ensure the desired swapchain format is supported
-    std::vector<vk::SurfaceFormatKHR> surfaceFormat = physicalDevice.getSurfaceFormatsKHR();
+    std::vector<vk::SurfaceFormatKHR> surfaceFormat = physicalDevice.getSurfaceFormatsKHR(surface);
     
     bool formatSupported = false;
     for (auto &surfFormat : surfaceFormat)

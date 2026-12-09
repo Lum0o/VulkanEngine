@@ -4,6 +4,7 @@
 
 #include <Volk/volk.h>
 #include <SDL3/SDL_vulkan.h>
+#include <shaderc/shaderc.hpp>
 #include <vulkan/vulkan.hpp>
 #include <VMA/vk_mem_alloc.h>
 
@@ -15,6 +16,7 @@ class VKRender
 	constexpr static uint32_t SwapChainImageCount { 2 };
 	constexpr static vk::Format SwapchainFormat{ vk::Format::eB8G8R8A8Srgb };
 	constexpr static vk::Format depthFormat{ vk::Format::eD32Sfloat };
+	const static inline std::string ShaderDir = "shader/";
 	
 	static VKAPI_ATTR vk::Bool32 VKAPI_CALL debugCallback(
 		vk::DebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
@@ -47,6 +49,14 @@ private:
 	std::vector<vk::ImageView> swapchainImageViews;
 	std::vector<vk::Semaphore> swapchainSemaphores;
 	
+	const static inline std::string vertShaderFileName = "shader.vert";
+	const static inline std::string fragShaderFileName = "shader.frag";
+	vk::ShaderModule vertShader = nullptr;
+	vk::ShaderModule fragShader = nullptr;
+	
+	vk::PipelineLayout pipelineLayout;
+	vk::Pipeline graphicsPipeline;
+	
 	vk::Image depthImage = nullptr;
 	vk::ImageView depthImageView = nullptr;
 	VmaAllocation depthImageAllocation = nullptr;
@@ -61,11 +71,15 @@ private:
 	bool FindGraphicsQueue();
 	bool CreateDevice();
 	bool InitializeVMA();
+	vk::Pipeline CreateGraphicsPipeline();
+	
+	//shaders related
+	bool CreateShaders();
+	vk::ShaderModule CreateShaderModule(const std::string &filename, shaderc_shader_kind kind) const;
 	
 	//swapchain related
 	bool CreateSwapchain();
 	void DestroySwapchain();
-	
 	
 	vk::PhysicalDevice FindPhysicalDevice() const;
 	bool CheckSwapchainFormat() const;

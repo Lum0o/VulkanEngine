@@ -1,6 +1,6 @@
 ﻿#include "Application.h"
 
-#include "utils/debug.h"
+#include "utils/utils.h"
 
 bool Application::Init()
 {

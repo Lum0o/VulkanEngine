@@ -3,7 +3,7 @@
 
 #include "VKRender.h"
 #include "SDLWindow.h"
-#include "utils/debug.h"
+#include "utils/utils.h"
 
 VULKAN_HPP_DEFAULT_DISPATCH_LOADER_DYNAMIC_STORAGE
 
@@ -58,6 +58,16 @@ bool VKRender::InitializeVulkan(WindowInstance* windowInstance)
     if (!CreateSwapchain())
     {
         ShowError("Unable to create the swapchain");
+        return false;
+    }
+    if (!CreateShaders())
+    {
+        ShowError("Error creating shader modules");
+        return false;
+    }
+    if (graphicsPipeline = CreateGraphicsPipeline(); !graphicsPipeline)
+    {
+        ShowError("Error creating graphics pipeline");
         return false;
     }
     
@@ -287,6 +297,209 @@ bool VKRender::InitializeVMA()
     return true;
 }
 
+vk::Pipeline VKRender::CreateGraphicsPipeline()
+{
+    //need to define a pipeline layout
+    vk::PipelineLayoutCreateInfo pipelineLayoutInfos
+    {
+        .setLayoutCount = 0,
+        .pushConstantRangeCount = 0
+    };
+    
+    pipelineLayout = device.createPipelineLayout(pipelineLayoutInfos);
+    if (!pipelineLayout)
+    {
+        ShowError("Unable to create the pipeline layout");
+        return nullptr;
+    }
+    
+    //configure the shader stages struct
+    const char* entryPoint = "main";
+    std::vector<vk::PipelineShaderStageCreateInfo> shaderStages
+    {
+            {
+                .stage = vk::ShaderStageFlagBits::eVertex,
+                .module = vertShader,
+                .pName = entryPoint
+            },
+            {
+                .stage = vk::ShaderStageFlagBits::eFragment,
+                .module = fragShader,
+                .pName = entryPoint
+            }
+    };
+    
+    // vertex pulling, don't define vertex input details
+    vk::PipelineVertexInputStateCreateInfo vertInputInfos {};
+    
+    //input assembly, we'll be drawing triangle lists
+    vk::PipelineInputAssemblyStateCreateInfo inputAssemblyInfos
+    {
+        .topology = vk::PrimitiveTopology::eTriangleList
+    };
+    
+    // depth/stencil configuration
+    vk::PipelineDepthStencilStateCreateInfo depthStencilInfos 
+    {
+        .depthTestEnable = vk::True,
+        .depthWriteEnable = vk::True,
+        .depthCompareOp = vk::CompareOp::eLess,
+        .stencilTestEnable = vk::False
+    };
+    
+    //dynamic rendering
+    vk::PipelineViewportStateCreateInfo viewportInfos
+    {
+        .viewportCount = 1,
+        .pViewports = nullptr,
+        .scissorCount = 1,
+        .pScissors = nullptr
+    };
+    
+    //rasterizer settings
+    vk::PipelineRasterizationStateCreateInfo rasterizationInfos
+    {
+        .polygonMode = vk::PolygonMode::eFill,
+        .cullMode = vk::CullModeFlagBits::eBack,
+        .frontFace = vk::FrontFace::eCounterClockwise,
+        .lineWidth = 1.0f
+    };
+    
+    // No multisampling
+    vk::PipelineMultisampleStateCreateInfo multisampleInfos
+    {
+        .rasterizationSamples = vk::SampleCountFlagBits::e1
+    };
+    
+    //Alpha-blending (disabled for now)
+    //attachment info and write mask
+    vk::PipelineColorBlendAttachmentState attactState
+    {
+        .blendEnable = vk::False,
+        .colorWriteMask = 
+            vk::ColorComponentFlagBits::eR 
+            | vk::ColorComponentFlagBits::eG 
+         | vk::ColorComponentFlagBits::eB 
+         | vk::ColorComponentFlagBits::eA,
+    };
+    vk::PipelineColorBlendStateCreateInfo blendInfos
+    {
+        .attachmentCount = 1,
+        .pAttachments = &attactState
+    };
+    
+    //enable dynamic state
+    std::vector<vk::DynamicState> dynamicState { vk::DynamicState::eViewport, vk::DynamicState::eScissor };
+    
+    vk::PipelineDynamicStateCreateInfo dynamicStateInfos
+    {
+        .dynamicStateCount = static_cast<uint32_t>(dynamicState.size()),
+        .pDynamicStates = dynamicState.data()
+    };
+    
+    //structure required for dynamic rendering
+    vk::PipelineRenderingCreateInfo renderInfos
+    {
+        .colorAttachmentCount = 1,
+        .pColorAttachmentFormats = &SwapchainFormat,
+        .depthAttachmentFormat = depthFormat
+    };
+    
+    //Create the graphics pipeline
+    vk::GraphicsPipelineCreateInfo pipelineInfos
+    {
+        .pNext = &renderInfos,
+        .stageCount = static_cast<uint32_t>(shaderStages.size()),
+        .pStages = shaderStages.data(),
+        .pVertexInputState = &vertInputInfos,
+        .pInputAssemblyState = &inputAssemblyInfos,
+        .pViewportState = &viewportInfos,
+        .pRasterizationState = &rasterizationInfos,
+        .pMultisampleState = &multisampleInfos,
+        .pDepthStencilState = &depthStencilInfos,
+        .pColorBlendState = &blendInfos,
+        .pDynamicState = &dynamicStateInfos,
+        .layout = pipelineLayout,
+        .renderPass = nullptr
+    };
+    
+    vk::Pipeline newPipeline = device.createGraphicsPipeline(nullptr, pipelineInfos).value;
+    if (!newPipeline)
+    {
+        ShowError("Error creating the pipeline");
+        return nullptr;
+    }
+    return newPipeline;
+}
+
+bool VKRender::CreateShaders()
+{
+    //Create the shader modules that we'll need for the graphics pipeline
+    if (vertShader = CreateShaderModule(vertShaderFileName, shaderc_vertex_shader); !vertShader)
+    {
+        return false;
+    }
+    if (fragShader = CreateShaderModule(fragShaderFileName, shaderc_fragment_shader); !fragShader)
+    {
+        return false;
+    }
+    return true;
+}
+
+vk::ShaderModule VKRender::CreateShaderModule(const std::string& filename, shaderc_shader_kind kind) const
+{
+    //read shader file from disk
+    const std::string shaderPath = ShaderDir + filename;
+    std::string src = readTextFile(shaderPath);
+    if (src.empty())
+    {
+        ShowError("Specified shader file doesn't exist: " + shaderPath);
+        return nullptr;
+    }
+    
+    // Retire le BOM UTF-8 s'il est présent
+    if (src.size() >= 3 &&
+        static_cast<unsigned char>(src[0]) == 0xEF &&
+        static_cast<unsigned char>(src[1]) == 0xBB &&
+        static_cast<unsigned char>(src[2]) == 0xBF)
+    {
+        src.erase(0,3);
+    }
+    
+    //compile the shader to SPIR-V
+    std::cout << "Compiling Shader: " << shaderPath << "\n";
+    shaderc::Compiler compiler;
+    
+    shaderc::CompileOptions options;
+    options.SetTargetEnvironment(shaderc_target_env_vulkan, shaderc_env_version_vulkan_1_4);
+    options.SetTargetSpirv(shaderc_spirv_version_1_6);
+    options.SetOptimizationLevel(shaderc_optimization_level_performance);
+    
+    shaderc::CompilationResult result = compiler.CompileGlslToSpv(src, kind, filename.c_str(), options);
+    
+    if (result.GetCompilationStatus() != shaderc_compilation_status_success)
+    {
+        ShowError("Shader Compilation Error: " + result.GetErrorMessage() + "\n");
+        return nullptr;
+    }
+    
+    const size_t shaderSize = (result.cend() - result.cbegin()) * sizeof(uint32_t);
+    //pass spri-v to vulkan and create shader-module
+    vk::ShaderModuleCreateInfo moduleInfos
+    {
+        .codeSize = shaderSize,
+        .pCode = result.cbegin()
+    };
+    
+    vk::ShaderModule shaderModule = device.createShaderModule(moduleInfos);
+    if (!shaderModule)
+    {
+        ShowError("Error creating shader module");
+        return nullptr;
+    }
+    return shaderModule;
+}
+
 bool VKRender::CreateSwapchain()
 {
     swapchainWidth = _windowInst->width;
@@ -397,9 +610,9 @@ bool VKRender::CreateSwapchain()
     //due to VMA limitation, I shall do multiple cast to get back c structure and classes
     VkImageCreateInfo rawInfos = static_cast<VkImageCreateInfo>(depthImageInfos);
     VkImage newDepthImage = VK_NULL_HANDLE;
-    if (!vmaCreateImage(allocator, &rawInfos, &allocInfos, &newDepthImage, &depthImageAllocation, nullptr))
+    if (vmaCreateImage(allocator, &rawInfos, &allocInfos, &newDepthImage, &depthImageAllocation, nullptr) != VK_SUCCESS)
     {
-        ShowError(("Error allocating depth image"));
+        ShowError("Error allocating depth image");
         return false;
     }
     depthImage = vk::Image(newDepthImage);

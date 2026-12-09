@@ -117,7 +117,7 @@
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(ProjectDir)lib\x64;$(VULKAN_SDK)\Lib</AdditionalLibraryDirectories>
-      <AdditionalDependencies>SDL3.lib;vulkan-1.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>SDL3.lib;vulkan-1.lib;shaderc_combinedd.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -156,6 +156,7 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>SDL3.lib;vulkan-1.lib;shaderc_combined.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -258,7 +259,7 @@
     <ClInclude Include="include\VMA\vk_mem_alloc.h" />
     <ClInclude Include="include\Volk\volk.h" />
     <ClInclude Include="SDLWindow.h" />
-    <ClInclude Include="utils\debug.h" />
+    <ClInclude Include="utils\utils.h" />
     <ClInclude Include="VKRender.h" />
   </ItemGroup>
   <ItemGroup>
@@ -274,6 +275,8 @@
     <Content Include="lib\x86\SDL3.lib" />
     <Content Include="lib\x86\SDL3.pdb" />
     <Content Include="lib\x86\SDL3_test.lib" />
+    <Content Include="shader\shader.vert" />
+    <Content Include="shader\shader.frag" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

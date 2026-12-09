@@ -9,11 +9,18 @@
 #include <VMA/vk_mem_alloc.h>
 
 struct WindowInstance;
+struct FrameResources
+{
+	vk::CommandPool commandPool = nullptr;
+	vk::CommandBuffer commandBuffer = nullptr;
+	vk::Semaphore semaphore = nullptr;
+};
 
 class VKRender
 {
 	constexpr static uint32_t VulkanVersion{ VK_API_VERSION_1_4 };
 	constexpr static uint32_t SwapChainImageCount { 2 };
+	constexpr static uint32_t MaxFrameInFlight { 2 };
 	constexpr static vk::Format SwapchainFormat{ vk::Format::eB8G8R8A8Srgb };
 	constexpr static vk::Format depthFormat{ vk::Format::eD32Sfloat };
 	const static inline std::string ShaderDir = "shader/";
@@ -60,6 +67,10 @@ private:
 	vk::Image depthImage = nullptr;
 	vk::ImageView depthImageView = nullptr;
 	VmaAllocation depthImageAllocation = nullptr;
+	
+	//Frame and synchronization resources
+	vk::Semaphore timelineSemaphore = nullptr;
+	std::array<FrameResources, MaxFrameInFlight> frameResources;
 
 public:
 	bool InitializeVulkan(WindowInstance* windowInstance);
@@ -72,6 +83,7 @@ private:
 	bool CreateDevice();
 	bool InitializeVMA();
 	vk::Pipeline CreateGraphicsPipeline();
+	bool CreateSyncResources();
 	
 	//shaders related
 	bool CreateShaders();

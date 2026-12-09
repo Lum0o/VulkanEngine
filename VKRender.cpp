@@ -70,6 +70,11 @@ bool VKRender::InitializeVulkan(WindowInstance* windowInstance)
         ShowError("Error creating graphics pipeline");
         return false;
     }
+    if (!CreateSyncResources())
+    {
+        ShowError("Unable to create sync resources");
+        return false;
+    }
     
     return true;
 }
@@ -430,6 +435,38 @@ vk::Pipeline VKRender::CreateGraphicsPipeline()
         return nullptr;
     }
     return newPipeline;
+}
+
+bool VKRender::CreateSyncResources()
+{
+    vk::SemaphoreTypeCreateInfo semaphoreTypeInfos
+    {
+        .semaphoreType = vk::SemaphoreType::eTimeline,
+        .initialValue = MaxFrameInFlight,
+    };
+    vk::SemaphoreCreateInfo semaphoreInfos { .pNext = &semaphoreTypeInfos };
+    
+    timelineSemaphore = device.createSemaphore(semaphoreInfos);
+    if (!timelineSemaphore)
+    {
+        ShowError("Unable to create semaphore timeline");
+        return false;
+    }
+    
+    //per-frame image-acquire semaphores
+    for (FrameResources &resource : frameResources)
+    {
+        //create binary semaphores
+        vk::SemaphoreCreateInfo semaphoreInfos {};
+        resource.semaphore = device.createSemaphore(semaphoreInfos);
+        if (!resource.semaphore)
+        {
+            ShowError("Unable to create the per-frame image-acquire semaphore");
+            return false;
+        }
+    }
+    
+    return true;
 }
 
 bool VKRender::CreateShaders()

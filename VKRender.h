@@ -84,6 +84,7 @@ private:
 	bool InitializeVMA();
 	vk::Pipeline CreateGraphicsPipeline();
 	bool CreateSyncResources();
+	bool CreateCommandBuffers();
 	
 	//shaders related
 	bool CreateShaders();

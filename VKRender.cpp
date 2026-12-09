@@ -75,6 +75,11 @@ bool VKRender::InitializeVulkan(WindowInstance* windowInstance)
         ShowError("Unable to create sync resources");
         return false;
     }
+    if (!CreateCommandBuffers())
+    {
+        ShowError("Couldn't create command buffer objects");
+        return false;
+    }
     
     return true;
 }
@@ -84,6 +89,40 @@ void VKRender::Run()
 
 void VKRender::Terminate()
 {
+    // wait in case resources are in use
+    device.waitIdle();
+    
+    //frame / sync object cleanup
+    if (timelineSemaphore)
+    {
+        device.destroySemaphore(timelineSemaphore);
+    }
+    for (auto frameResource : frameResources)
+    {
+        device.destroySemaphore(frameResource.semaphore);
+        device.destroyCommandPool(frameResource.commandPool);
+    }
+    
+    // pipeline cleanup
+    if (pipelineLayout)
+    {
+        device.destroyPipelineLayout(pipelineLayout);
+    }
+    if (graphicsPipeline)
+    {
+        device.destroyPipeline(graphicsPipeline);
+    }
+    
+    //cleanup shaders
+    if (vertShader)
+    {
+        device.destroyShaderModule(vertShader);
+    }
+    if (fragShader)
+    {
+        device.destroyShaderModule(fragShader);
+    }
+    
     //Cleanup Swapchain
     DestroySwapchain();
     
@@ -464,6 +503,40 @@ bool VKRender::CreateSyncResources()
             ShowError("Unable to create the per-frame image-acquire semaphore");
             return false;
         }
+    }
+    
+    return true;
+}
+
+bool VKRender::CreateCommandBuffers()
+{
+    for (auto &frameResource : frameResources)
+    {
+        //we'll give each frame its own pool, faster cmd buffer resets this way
+        vk::CommandPoolCreateInfo poolInfos { .queueFamilyIndex = gfxQueueFamilyIdx };
+        
+        frameResource.commandPool = device.createCommandPool(poolInfos);
+        if (!frameResource.commandPool)
+        {
+            ShowError("Error while creating per-frame command pool");
+            return false;
+        }
+        
+        //Create the command buffer for this frame
+        vk::CommandBufferAllocateInfo cmdAllocInfos
+        {
+            .commandPool = frameResource.commandPool,
+            .level = vk::CommandBufferLevel::ePrimary,
+            .commandBufferCount = 1
+        };
+        
+        std::vector<vk::CommandBuffer> createdCommandBuffer = device.allocateCommandBuffers(cmdAllocInfos);
+        if (createdCommandBuffer.empty())
+        {
+            ShowError("Error while creating per-frame command buffer");
+            return false;
+        }
+        frameResource.commandBuffer = createdCommandBuffer[0];
     }
     
     return true;

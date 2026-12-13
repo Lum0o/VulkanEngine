@@ -35,6 +35,7 @@ void Application::Run()
 			[&running]() {running = false; },
 			[this](Uint32 input) {this->HandleInput(input); }
 			);
+		_vulkanRenderer.Render();
 	}
 }
 

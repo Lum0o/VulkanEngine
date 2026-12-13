@@ -56,6 +56,8 @@ private:
 	std::vector<vk::ImageView> swapchainImageViews;
 	std::vector<vk::Semaphore> swapchainSemaphores;
 	
+	bool requireSwapChainRecreate = false;
+	
 	const static inline std::string vertShaderFileName = "shader.vert";
 	const static inline std::string fragShaderFileName = "shader.frag";
 	vk::ShaderModule vertShader = nullptr;
@@ -71,10 +73,13 @@ private:
 	//Frame and synchronization resources
 	vk::Semaphore timelineSemaphore = nullptr;
 	std::array<FrameResources, MaxFrameInFlight> frameResources;
+	
+	uint64_t frameIndex = 0;
+	uint64_t nextSignalValue = MaxFrameInFlight + 1;
 
 public:
 	bool InitializeVulkan(WindowInstance* windowInstance);
-	void Run();
+	void Render();
 	void Terminate();
 private:
 	bool CreateVulkanInstance();

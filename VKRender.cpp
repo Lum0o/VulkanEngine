@@ -84,8 +84,241 @@ bool VKRender::InitializeVulkan(WindowInstance* windowInstance)
     return true;
 }
 
-void VKRender::Run()
-{}
+void VKRender::Render()
+{
+    //first check if our swapchain is still valid
+    if (requireSwapChainRecreate)
+    {
+        device.waitIdle();
+        DestroySwapchain();
+        CreateSwapchain();
+        requireSwapChainRecreate = false;
+    }
+    
+    const uint64_t frameResourceIndex = frameIndex++ % MaxFrameInFlight;
+    //Value called by the gpu to free the resources of this frame in MaxFrameInFlight frames
+    const uint64_t signalValue = nextSignalValue++;
+    const uint64_t waitValue = signalValue - MaxFrameInFlight;
+    
+    //Wait for synchronization
+    vk::SemaphoreWaitInfo waitInfos
+    {
+        .semaphoreCount = 1,
+        .pSemaphores = &timelineSemaphore,
+        .pValues = &waitValue 
+    };  
+    if (device.waitSemaphores(waitInfos, UINT64_MAX) != vk::Result::eSuccess)
+    {
+        ShowError("Can't wait the timeline semaphore");
+        return;
+    }
+    
+    //now let's start recording commands
+    FrameResources frameResource = frameResources[frameResourceIndex];
+    device.resetCommandPool(frameResource.commandPool);
+    
+    //get the resources for this frame
+    uint32_t imageIndex = 0;
+    vk::Result nextImageResult = device.acquireNextImageKHR(swapchain, UINT64_MAX, frameResource.semaphore, nullptr, &imageIndex);
+    
+    //handle resize and out-of-date images, may need swapchain recreate
+    if (nextImageResult == vk::Result::eErrorOutOfDateKHR)
+    {
+        requireSwapChainRecreate = true;
+        return;
+    }
+    if (nextImageResult == vk::Result::eSuboptimalKHR)
+    {
+        //can render this frame, recreate next one
+        requireSwapChainRecreate = true;
+    }
+    vk::CommandBufferBeginInfo cmdBeginInfos { .flags = vk::CommandBufferUsageFlagBits::eOneTimeSubmit };
+    frameResource.commandBuffer.begin(cmdBeginInfos);
+    
+    //transition the color and depth images
+    std::vector<vk::ImageMemoryBarrier2> layoutBarriers
+    {
+        {
+            .srcStageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+            .srcAccessMask = vk::AccessFlagBits2::eNone,
+            .dstStageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+            .dstAccessMask = vk::AccessFlagBits2::eColorAttachmentWrite,
+            .oldLayout = vk::ImageLayout::eUndefined,
+            .newLayout = vk::ImageLayout::eColorAttachmentOptimal,
+            .image = swapchainImages[imageIndex],
+            .subresourceRange
+            {
+                .aspectMask = vk::ImageAspectFlagBits::eColor,
+                .baseMipLevel = 0,
+                .levelCount = 1,
+                .baseArrayLayer = 0,
+                .layerCount = 1,
+            }
+        },
+        {
+            .srcStageMask = vk::PipelineStageFlagBits2::eEarlyFragmentTests,
+            .srcAccessMask = vk::AccessFlagBits2::eNone,
+            .dstStageMask = vk::PipelineStageFlagBits2::eEarlyFragmentTests | vk::PipelineStageFlagBits2::eLateFragmentTests,
+            .dstAccessMask = vk::AccessFlagBits2::eDepthStencilAttachmentWrite,
+            .oldLayout = vk::ImageLayout::eUndefined,
+            .newLayout = vk::ImageLayout::eDepthAttachmentOptimal,
+            .image = depthImage,
+            .subresourceRange
+            {
+                .aspectMask = vk::ImageAspectFlagBits::eDepth,
+                .baseMipLevel = 0,
+                .levelCount = 1,
+                .baseArrayLayer = 0,
+                .layerCount = 1,
+            }
+        }
+    };
+    vk::DependencyInfo depInfos
+    {
+        .imageMemoryBarrierCount = static_cast<uint32_t>(layoutBarriers.size()),
+        .pImageMemoryBarriers = layoutBarriers.data()
+    };
+    frameResource.commandBuffer.pipelineBarrier2(depInfos);
+    
+    //DYNAMIC RENDERING
+    
+    // set up the attachment (color and depth) and begin rendering
+    vk::RenderingAttachmentInfo colorAttachInfos
+    {
+        .imageView = swapchainImageViews[imageIndex],
+        .imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
+        .loadOp = vk::AttachmentLoadOp::eClear, //clear the image
+        .storeOp = vk::AttachmentStoreOp::eStore, //keep the data for presentation
+        .clearValue = { {0.0f,0.0f,0.0f,1.0f}}
+    };
+    vk::RenderingAttachmentInfo depthAttachInfos
+    {
+        .imageView = depthImageView,
+        .imageLayout = vk::ImageLayout::eDepthAttachmentOptimal,
+        .loadOp = vk::AttachmentLoadOp::eClear, //clear the depth data
+        .storeOp = vk::AttachmentStoreOp::eDontCare, //don't care after rendering
+        .clearValue = { {1.0f,0}}
+    };
+    
+    vk::RenderingInfo renderingInfos
+    {
+        .renderArea 
+        {
+            .offset = {.x = 0, .y = 0 },
+            .extent = {.width = swapchainWidth, .height = swapchainHeight}
+        },
+        .layerCount = 1,
+        .colorAttachmentCount = 1,
+        .pColorAttachments = &colorAttachInfos,
+        .pDepthAttachment = &depthAttachInfos
+    };
+    
+    // begin dynamic rendering
+    frameResource.commandBuffer.beginRendering(&renderingInfos);
+    
+    //set the viewport and scissor state
+    vk::Viewport viewport
+    {
+        .x = 0, .y = 0,
+        .width = static_cast<float>(swapchainWidth),
+        .height = static_cast<float>(swapchainHeight)
+    };
+    frameResource.commandBuffer.setViewport(0,1, &viewport);
+    
+    vk::Rect2D scissor
+    {
+        .offset = { .x = 0, .y = 0 },
+        .extent = {.width = swapchainWidth, . height = swapchainHeight }
+    };
+    frameResource.commandBuffer.setScissor(0,1,&scissor);
+    
+    // draw our triangle
+    frameResource.commandBuffer.bindPipeline(vk::PipelineBindPoint::eGraphics, graphicsPipeline);
+    frameResource.commandBuffer.draw(3,1,0,0);
+    
+    //end dynamic rendering
+    frameResource.commandBuffer.endRendering();
+    
+    vk::ImageMemoryBarrier2 presentLayoutBarrier
+    {
+        .srcStageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+        .srcAccessMask = vk::AccessFlagBits2::eColorAttachmentWrite,
+        .dstStageMask = vk::PipelineStageFlagBits2::eNone,
+        .dstAccessMask = vk::AccessFlagBits2::eNone,
+        .oldLayout = vk::ImageLayout::eColorAttachmentOptimal,
+        .newLayout = vk::ImageLayout::ePresentSrcKHR,
+        .image = swapchainImages[imageIndex],
+        .subresourceRange
+        {
+            .aspectMask = vk::ImageAspectFlagBits::eColor,
+            .baseMipLevel = 0,
+            .levelCount = 1,
+            .baseArrayLayer = 0,
+            .layerCount = 1,
+        }
+    };
+    
+    vk::DependencyInfo presentDepInfos
+    {
+        .imageMemoryBarrierCount = 1,
+        .pImageMemoryBarriers = &presentLayoutBarrier
+    };
+    frameResource.commandBuffer.pipelineBarrier2(&presentDepInfos);
+    
+    frameResource.commandBuffer.end();
+    
+    //ensure swapchain image is actually available to start color output
+    vk::SemaphoreSubmitInfo imageAcquireWaitInfos
+    {
+        .semaphore = frameResource.semaphore,
+        .stageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput //wait before drawing to image
+    };
+    //signal that the image can be presented
+    std::vector<vk::SemaphoreSubmitInfo> semaphoreSignals
+    {
+        { //render work completion signal 
+            .semaphore = swapchainSemaphores[imageIndex],
+            .stageMask = vk::PipelineStageFlagBits2::eAllGraphics
+        },
+        { //entire frame is completed (timeline)
+            .semaphore = timelineSemaphore,
+            .value = signalValue,
+            .stageMask = vk::PipelineStageFlagBits2::eAllCommands,
+        }
+    };
+    vk::CommandBufferSubmitInfo cmbSubmitInfos { .commandBuffer = frameResource.commandBuffer };
+    vk::SubmitInfo2 submitInfos
+    {
+        .waitSemaphoreInfoCount = 1,
+        .pWaitSemaphoreInfos = &imageAcquireWaitInfos, //ensure the image in ready
+        .commandBufferInfoCount = 1,
+        .pCommandBufferInfos = &cmbSubmitInfos,
+        .signalSemaphoreInfoCount = static_cast<uint32_t>(semaphoreSignals.size()),
+        .pSignalSemaphoreInfos = semaphoreSignals.data()
+    };
+    if (gfxQueue.submit2(1, &submitInfos, nullptr) != vk::Result::eSuccess)
+    {   
+        ShowError("Unable to submit queue");
+        return;
+    }
+    
+    //present the image
+    vk::PresentInfoKHR presentInfos
+    {
+        .waitSemaphoreCount = 1,
+        .pWaitSemaphores = &swapchainSemaphores[imageIndex], //render work completed semaphore
+        .swapchainCount = 1,
+        .pSwapchains = &swapchain,
+        .pImageIndices = &imageIndex,
+        .pResults = nullptr
+    };
+    
+    if (gfxQueue.presentKHR(&presentInfos) != vk::Result::eSuccess)
+    {   
+        ShowError("Unable to present the queue");
+    }
+}
+
 
 void VKRender::Terminate()
 {

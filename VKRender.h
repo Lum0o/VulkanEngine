@@ -5,6 +5,8 @@
 #include <Volk/volk.h>
 #include <SDL3/SDL_vulkan.h>
 #include <shaderc/shaderc.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
 #include <vulkan/vulkan.hpp>
 #include <VMA/vk_mem_alloc.h>
 
@@ -14,6 +16,12 @@ struct FrameResources
 	vk::CommandPool commandPool = nullptr;
 	vk::CommandBuffer commandBuffer = nullptr;
 	vk::Semaphore semaphore = nullptr;
+};
+struct Vertex
+{
+	glm::vec3 pos;
+	glm::vec3 normal;
+	glm::vec2 uv;
 };
 
 class VKRender

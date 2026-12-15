@@ -1,0 +1,12 @@
+{
+  "dependencies": [
+    "glm",
+    {
+      "name": "sdl3",
+      "default-features": false,
+      "features" : [
+        "vulkan"
+      ]
+    }
+  ]
+}

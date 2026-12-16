@@ -21,69 +21,6 @@ vk::Bool32 VKRender::debugCallback(
     return VK_FALSE;
 }
 
-bool VKRender::InitializeVulkan(WindowInstance* windowInstance)
-{
-    _windowInst = windowInstance;
-    
-    if (!CreateVulkanInstance())
-    {
-        ShowError("Couldn't create vulkan instance");
-        return false;
-    }
-    if (!CreateSurface())
-    {
-        ShowError("Couldn't create surface");
-        return false;
-    }
-    if (physicalDevice = FindPhysicalDevice(); !physicalDevice)
-    {
-        ShowError("Unable to find an appropriate device");
-        return false;
-    }
-    if (!FindGraphicsQueue())
-    {
-        ShowError("Unable to find queue");
-        return false;
-    }
-    if (!CreateDevice())
-    {
-        ShowError("Unable to create Device");
-        return false;
-    }
-    if (!InitializeVMA())
-    {
-        ShowError("Unable to create Vulkan Memory allocator");
-        return false;
-    }
-    if (!CreateSwapchain())
-    {
-        ShowError("Unable to create the swapchain");
-        return false;
-    }
-    if (!CreateShaders())
-    {
-        ShowError("Error creating shader modules");
-        return false;
-    }
-    if (graphicsPipeline = CreateGraphicsPipeline(); !graphicsPipeline)
-    {
-        ShowError("Error creating graphics pipeline");
-        return false;
-    }
-    if (!CreateSyncResources())
-    {
-        ShowError("Unable to create sync resources");
-        return false;
-    }
-    if (!CreateCommandBuffers())
-    {
-        ShowError("Couldn't create command buffer objects");
-        return false;
-    }
-    
-    return true;
-}
-
 void VKRender::Render()
 {
     //first check if our swapchain is still valid
@@ -380,6 +317,71 @@ void VKRender::Terminate()
         vkDestroyInstance(vulkanInstance, nullptr);
     }
     volkFinalize();
+}
+
+#pragma region Initializations methods
+
+bool VKRender::InitializeVulkan(WindowInstance* windowInstance)
+{
+    _windowInst = windowInstance;
+    
+    if (!CreateVulkanInstance())
+    {
+        ShowError("Couldn't create vulkan instance");
+        return false;
+    }
+    if (!CreateSurface())
+    {
+        ShowError("Couldn't create surface");
+        return false;
+    }
+    if (physicalDevice = FindPhysicalDevice(); !physicalDevice)
+    {
+        ShowError("Unable to find an appropriate device");
+        return false;
+    }
+    if (!FindGraphicsQueue())
+    {
+        ShowError("Unable to find queue");
+        return false;
+    }
+    if (!CreateDevice())
+    {
+        ShowError("Unable to create Device");
+        return false;
+    }
+    if (!InitializeVMA())
+    {
+        ShowError("Unable to create Vulkan Memory allocator");
+        return false;
+    }
+    if (!CreateSwapchain())
+    {
+        ShowError("Unable to create the swapchain");
+        return false;
+    }
+    if (!CreateShaders())
+    {
+        ShowError("Error creating shader modules");
+        return false;
+    }
+    if (graphicsPipeline = CreateGraphicsPipeline(); !graphicsPipeline)
+    {
+        ShowError("Error creating graphics pipeline");
+        return false;
+    }
+    if (!CreateSyncResources())
+    {
+        ShowError("Unable to create sync resources");
+        return false;
+    }
+    if (!CreateCommandBuffers())
+    {
+        ShowError("Couldn't create command buffer objects");
+        return false;
+    }
+    
+    return true;
 }
 
 bool VKRender::CreateVulkanInstance()
@@ -1055,3 +1057,5 @@ bool VKRender::CheckSwapchainFormat() const
     
     return true;
 }
+
+#pragma endregion

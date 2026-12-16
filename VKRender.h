@@ -5,6 +5,8 @@
 #include <Volk/volk.h>
 #include <SDL3/SDL_vulkan.h>
 #include <shaderc/shaderc.hpp>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
 #include <vulkan/vulkan.hpp>
 #include <VMA/vk_mem_alloc.h>
 
@@ -15,15 +17,23 @@ struct FrameResources
 	vk::CommandBuffer commandBuffer = nullptr;
 	vk::Semaphore semaphore = nullptr;
 };
+struct Vertex
+{
+	glm::vec3 pos;
+	glm::vec3 normal;
+	glm::vec2 uv;
+};
 
 class VKRender
 {
+#pragma region constants
 	constexpr static uint32_t VulkanVersion{ VK_API_VERSION_1_4 };
 	constexpr static uint32_t SwapChainImageCount { 2 };
 	constexpr static uint32_t MaxFrameInFlight { 2 };
 	constexpr static vk::Format SwapchainFormat{ vk::Format::eB8G8R8A8Srgb };
 	constexpr static vk::Format depthFormat{ vk::Format::eD32Sfloat };
 	const static inline std::string ShaderDir = "shader/";
+#pragma endregion
 	
 	static VKAPI_ATTR vk::Bool32 VKAPI_CALL debugCallback(
 		vk::DebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
@@ -82,6 +92,9 @@ public:
 	void Render();
 	void Terminate();
 private:
+	
+#pragma region Initializations methods
+	
 	bool CreateVulkanInstance();
 	bool CreateSurface();
 	bool FindGraphicsQueue();
@@ -90,6 +103,8 @@ private:
 	vk::Pipeline CreateGraphicsPipeline();
 	bool CreateSyncResources();
 	bool CreateCommandBuffers();
+	
+#pragma endregion
 	
 	//shaders related
 	bool CreateShaders();

@@ -1,0 +1,19 @@
+{
+  "packages": [
+{
+  "SPDXID" : "SPDXRef-resource-0",
+  "checksums" : 
+  [
+    {
+      "algorithm" : "SHA512",
+      "checksumValue" : "022e7a5bd7fd38c410089b1bfbfe322a75e221c722e78e5bfdbd65f4da1e1b490ee879b7dfdcca0ce62fc055d586fb8686b3ab081e44086e5bd1fd0c1de73341"
+    }
+  ],
+  "copyrightText" : "NOASSERTION",
+  "downloadLocation" : "git+https://github.com/kuba--/zip@v0.3.16",
+  "licenseConcluded" : "NOASSERTION",
+  "licenseDeclared" : "NOASSERTION",
+  "name" : "kuba--/zip"
+}
+  ]
+}

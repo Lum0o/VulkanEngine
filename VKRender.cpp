@@ -324,6 +324,8 @@ void VKRender::Terminate()
 bool VKRender::InitializeVulkan(WindowInstance* windowInstance)
 {
     _windowInst = windowInstance;
+    _fileReader = FileReader();
+    _fileReader.ReadFile("src/Art/Chara1.obj");
     
     if (!CreateVulkanInstance())
     {

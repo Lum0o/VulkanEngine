@@ -37,3 +37,103 @@ Multi-Arch: same
 Description: Vulkan functionality for SDL
 Status: install ok installed
 
+Package: zlib
+Version: 1.4
+Depends: vcpkg-cmake, vcpkg-cmake-config
+Architecture: x64-windows
+Multi-Arch: same
+Abi: e59d73d7c1f6b287a1f1350eb6cca5ab19699def5b03d084e80864c64f3e4ba0
+Description: A compression library
+Status: install ok installed
+
+Package: utfcpp
+Version: 5.0.1
+Depends: vcpkg-cmake, vcpkg-cmake-config
+Architecture: x64-windows
+Multi-Arch: same
+Abi: beb398fd8b8edeeb604bd2e788e2f665b34beae64be7d8d4a59902aa0dff5e22
+Description: UTF-8 with C++ in a Portable Way
+Status: install ok installed
+
+Package: stb
+Version: 2026-08-02
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 4a5dc72caf2791e8c297601ee744fdde3417c749ab03f37c8afdaf6f722497ed
+Description: public domain header-only libraries
+Status: install ok installed
+
+Package: rapidjson
+Version: 2025-02-26
+Port-Version: 1
+Depends: vcpkg-cmake, vcpkg-cmake-config
+Architecture: x64-windows
+Multi-Arch: same
+Abi: d1d878e89acbe53e5bafc3ba11833607c2de215fee5a7dacfd0214d3a5c11900
+Description: A fast JSON parser/generator for C++ with both SAX/DOM style API <http://rapidjson.org/>
+Status: install ok installed
+
+Package: pugixml
+Version: 1.16
+Depends: vcpkg-cmake, vcpkg-cmake-config
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 3e510a2ba8cc4ca84a9bd5a80881c27b46897b39cad090630e925ec2c2f73d4b
+Description: Light-weight, simple and fast XML parser for C++ with XPath support
+Status: install ok installed
+
+Package: polyclipping
+Version: 6.4.2
+Port-Version: 13
+Depends: vcpkg-cmake, vcpkg-cmake-config
+Architecture: x64-windows
+Multi-Arch: same
+Abi: bf265766f95a968d49c8ae05df62e414cb6817fa2ca36a2fec11132bb63de778
+Description: The Clipper library performs clipping and offsetting for both lines and polygons. All four boolean clipping operations are supported - intersection, union, difference and exclusive-or. Polygons can be of any shape including self-intersecting polygons.
+Status: install ok installed
+
+Package: vcpkg-cmake-get-vars
+Version: 2026-12-07
+Depends: vcpkg-cmake
+Architecture: x64-windows
+Multi-Arch: same
+Abi: d278418c90766c7cb5e42e0e92fbca607c7333f1faebfe1aa5ea694922d3f009
+Status: install ok installed
+
+Package: minizip
+Version: 1.4
+Depends: vcpkg-cmake, vcpkg-cmake-config, vcpkg-cmake-get-vars, zlib
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 729b20a0d09ca57c2674638c3d2ce1793bbafb4c393b7daee5b932c35bf21fbd
+Description: Minizip zip file manipulation library
+Status: install ok installed
+
+Package: kubazip
+Version: 0.3.16
+Depends: vcpkg-cmake, vcpkg-cmake-config
+Architecture: x64-windows
+Multi-Arch: same
+Abi: ed3e2e31717e6b570cb6fa40c6ca084b7cb78a1c9625bcca1af5d159d1c5928f
+Description: A portable, simple zip library written in C
+Status: install ok installed
+
+Package: jhasse-poly2tri
+Version: 2023-12-27
+Port-Version: 2
+Depends: vcpkg-cmake, vcpkg-cmake-config
+Architecture: x64-windows
+Multi-Arch: same
+Abi: efd107b066672e14220b97e07de11bfc8ff624776a69cd3252251b405247a664
+Description: Sweep-line algorithm for constrained Delaunay triangulation
+Status: install ok installed
+
+Package: assimp
+Version: 6.0.6
+Depends: jhasse-poly2tri, kubazip, minizip, polyclipping, pugixml, rapidjson, stb, utfcpp, vcpkg-cmake, vcpkg-cmake-config, zlib
+Architecture: x64-windows
+Multi-Arch: same
+Abi: bbc78e29d67f4f6c25007bc40e1fef1c7137efc877bb2d0e9e7a75dcd6b94685
+Description: The Open Asset import library
+Status: install ok installed
+

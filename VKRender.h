@@ -10,6 +10,8 @@
 #include <vulkan/vulkan.hpp>
 #include <VMA/vk_mem_alloc.h>
 
+#include "FileReader.h"
+
 struct WindowInstance;
 struct FrameResources
 {
@@ -46,6 +48,9 @@ private:
 	
 	//Window
 	WindowInstance* _windowInst = nullptr;
+	
+	//File Reader
+	FileReader _fileReader;
 	
 	//Vulkan Core
 	vk::Instance vulkanInstance = nullptr;
